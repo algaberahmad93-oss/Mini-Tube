@@ -1,0 +1,8 @@
+package com.minitube.floating;
+import android.app.*;import android.content.*;import android.net.Uri;import android.os.*;import android.provider.Settings;import android.graphics.Color;import android.view.*;import android.widget.*;
+public class MainActivity extends Activity{
+ EditText input; static final int REQ=71;
+ public void onCreate(Bundle b){super.onCreate(b);LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(24,32,24,24);l.setBackgroundColor(Color.rgb(16,26,32));TextView t=new TextView(this);t.setText("MiniTube Floating");t.setTextColor(-1);t.setTextSize(25);l.addView(t);input=new EditText(this);input.setSingleLine(true);input.setHint("YouTube link or video ID");l.addView(input);Button go=new Button(this);go.setText("Open floating video");go.setOnClickListener(v->start());l.addView(go);TextView n=new TextView(this);n.setText("Prototype: paste a video URL or ID. Google sign-in and YouTube search are not included.");n.setTextColor(0xffbbbbbb);l.addView(n);setContentView(l);}
+ void start(){String s=input.getText().toString().trim();if(s.isEmpty()){input.setError("Enter a video link or ID");return;}if(Build.VERSION.SDK_INT>=23&&!Settings.canDrawOverlays(this)){startActivityForResult(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName())),REQ);return;}Intent i=new Intent(this,FloatingPlayerService.class);i.putExtra("video",s);if(Build.VERSION.SDK_INT>=26)startForegroundService(i);else startService(i);}
+ protected void onActivityResult(int r,int c,Intent d){super.onActivityResult(r,c,d);if(r==REQ&&Settings.canDrawOverlays(this))start();}
+}
